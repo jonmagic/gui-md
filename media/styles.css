@@ -242,6 +242,7 @@ body {
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  margin-bottom: 12px;
 }
 
 .open-all-links-button:hover {
