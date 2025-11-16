@@ -166,6 +166,15 @@ function astToHtml(node: AstNode, depth: number = 0): string {
       const children = ((node as any).children || [])
         .map((c: AstNode) => astToHtml(c, depth + 1))
         .join('')
+
+      // Detect alert syntax: [!TYPE] at the start
+      const alertMatch = children.match(/^<p>\s*\[\!(\w+)\]\s*(.+)<\/p>/)
+      if (alertMatch) {
+        const alertType = alertMatch[1].toLowerCase()
+        const content = alertMatch[2]
+        return `<blockquote class="alert alert-${alertType}"><p>${content}</p></blockquote>`
+      }
+
       return `<blockquote>${children}</blockquote>`
     }
 

@@ -169,3 +169,59 @@ describe('Parser - escapeHtml', () => {
     expect(escaped).toBe('Normal text')
   })
 })
+
+describe('Parser - blockquote alerts', () => {
+  test('should render [!WARNING] blockquote with alert class', () => {
+    const markdown = `## Section
+
+> [!WARNING]
+> This is a warning message`
+    const tree = buildHeadingTree(markdown)
+    expect(tree[0].content).toContain('class="alert alert-warning"')
+  })
+
+  test('should render [!NOTE] blockquote with alert class', () => {
+    const markdown = `## Section
+
+> [!NOTE]
+> This is a note`
+    const tree = buildHeadingTree(markdown)
+    expect(tree[0].content).toContain('class="alert alert-note"')
+  })
+
+  test('should render [!IMPORTANT] blockquote with alert class', () => {
+    const markdown = `## Section
+
+> [!IMPORTANT]
+> This is important`
+    const tree = buildHeadingTree(markdown)
+    expect(tree[0].content).toContain('class="alert alert-important"')
+  })
+
+  test('should render [!CAUTION] blockquote with alert class', () => {
+    const markdown = `## Section
+
+> [!CAUTION]
+> Be careful`
+    const tree = buildHeadingTree(markdown)
+    expect(tree[0].content).toContain('class="alert alert-caution"')
+  })
+
+  test('should render [!TIP] blockquote with alert class', () => {
+    const markdown = `## Section
+
+> [!TIP]
+> Here is a helpful tip`
+    const tree = buildHeadingTree(markdown)
+    expect(tree[0].content).toContain('class="alert alert-tip"')
+  })
+
+  test('should render regular blockquotes without alert class', () => {
+    const markdown = `## Section
+
+> This is a regular blockquote`
+    const tree = buildHeadingTree(markdown)
+    expect(tree[0].content).toContain('<blockquote>')
+    expect(tree[0].content).not.toContain('class="alert')
+  })
+})
