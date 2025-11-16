@@ -1,0 +1,12 @@
+**/*.test.ts
+**/*.spec.ts
+test/
+src/
+.vscode/
+.git/
+.gitignore
+.editorconfig
+bunfig.toml
+tsconfig.json
+bun.lock
+*.md

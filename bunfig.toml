@@ -1,0 +1,7 @@
+[build]
+target = "node"
+format = "cjs"
+external = ["vscode"]
+
+[test]
+root = "test"

@@ -3,3 +3,68 @@
 `@jonmagic/gui-md` is a VS Code extension that transforms `.gui.md` [GitHub Flavored Markdown](https://github.github.com/gfm/) files into interactive, hierarchical navigation interfaces. Instead of viewing a flat gfm document, you get a three-pane GUI editor: top-level categories as tabs, subcategories as a sidebar, and detailed content cards in the main area—all while keeping the markdown source perfectly editable. Perfect for managing bookmarks, project catalogs, resource libraries, or any structured list of links and information you want to both navigate and use quickly and maintain without leaving VS Code.
 
 This project was born out of preparing to switch away from the [Arc browser](https://en.wikipedia.org/wiki/Arc_(web_browser)) once The Browser Company [announced they were ceasing development](https://browsercompany.substack.com/p/letter-to-arc-members-2025). Arc has a unique way of managing bookmarks and resources through a visual, hierarchical interface. To somewhat replicate and possibly improve on that experience in VS Code, I created this extension to turn markdown files into interactive GUIs.
+
+## Development
+
+### Prerequisites
+
+- [Bun](https://bun.sh) (runtime and package manager)
+- [VS Code](https://code.visualstudio.com)
+- Node.js 18+ (for VS Code test runner)
+
+### Setup
+
+Install dependencies:
+
+```bash
+bun install
+```
+
+### Development Workflow
+
+**Build the extension:**
+
+```bash
+bun run build    # One-time build
+bun run dev      # Watch mode for development
+```
+
+**Run tests:**
+
+```bash
+bun test              # Run all tests
+bun test --watch      # Watch mode
+bun test --coverage   # With coverage report
+```
+
+**Debug the extension:**
+
+1. Open the project in VS Code
+2. Press `F5` to launch the extension in a debug window
+3. The debug window will have your extension loaded and active
+4. Set breakpoints in `src/extension.ts` to debug
+
+### Project Structure
+
+```
+src/
+  └── extension.ts       # Main extension entry point
+test/
+  ├── unit/             # Unit tests
+  ├── integration/      # Integration tests
+  └── runTest.ts        # VS Code test runner
+out/                    # Compiled output (generated)
+package.json            # Dependencies and scripts
+tsconfig.json           # TypeScript configuration
+bunfig.toml             # Bun configuration
+```
+
+### Key Scripts
+
+| Command | Purpose |
+|---------|---------|
+| `bun run build` | Build extension for production |
+| `bun run dev` | Build with file watch mode |
+| `bun test` | Run all tests |
+| `bun test --watch` | Run tests in watch mode |
+| `bun run vscode:prepublish` | Pre-publish build |
