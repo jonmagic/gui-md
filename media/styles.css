@@ -491,6 +491,12 @@ body {
   color: var(--vscode-foreground);
 }
 
+.heading-content li p,
+.heading-summary li p {
+  margin: 0;
+  display: inline;
+}
+
 .heading-content ol,
 .heading-summary ol,
 .heading-content ul,
@@ -502,4 +508,5 @@ body {
 .heading-content li,
 .heading-summary li {
   margin: 4px 0;
+  display: list-item;
 }
