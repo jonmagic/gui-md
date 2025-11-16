@@ -12,7 +12,7 @@
     "commands": [
       {
         "command": "guiMd.openGui",
-        "title": "Open GUI Markdown"
+        "title": "Edit this gui.md file"
       }
     ],
     "customEditors": [

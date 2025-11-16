@@ -11,9 +11,10 @@ export function activate(context: vscode.ExtensionContext) {
   // Create store to hold navigation state per file URI
   const navigationStateStore = new Map<string, NavigationState>()
 
-  // Create and register the custom editor
+  // Create the custom editor instance
   const editor = new MarkdownNavigatorEditor(context, navigationStateStore)
 
+  // Register the custom editor provider
   console.log('Registering custom editor provider for gui-md.markdownNavigator')
   const editorRegistration = vscode.window.registerCustomEditorProvider(
     'gui-md.markdownNavigator',
@@ -28,14 +29,48 @@ export function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(editorRegistration)
 
-  // Register the openGui command (placeholder)
+  // Register the openGui command to open the current file in text editor alongside the navigator
   console.log('Registering guiMd.openGui command')
   const openGuiCommand = vscode.commands.registerCommand(
     'guiMd.openGui',
-    () => {
-      vscode.window.showInformationMessage(
-        'Open a .gui.md file to use the Markdown Navigator'
-      )
+    async () => {
+      try {
+        // Get the current file URI
+        let fileUri: vscode.Uri | null = null
+
+        // Try activeTextEditor first
+        if (vscode.window.activeTextEditor) {
+          fileUri = vscode.window.activeTextEditor.document.uri
+        }
+
+        // If that didn't work, try to get from the active tab
+        if (!fileUri && vscode.window.tabGroups?.activeTabGroup?.activeTab) {
+          const tab = vscode.window.tabGroups.activeTabGroup.activeTab
+          if (tab.input && (tab.input as any).uri) {
+            fileUri = (tab.input as any).uri
+          }
+        }
+
+        if (!fileUri) {
+          vscode.window.showErrorMessage('No file is currently open')
+          return
+        }
+
+        const filePath = fileUri.fsPath
+
+        if (!filePath.endsWith('.gui.md')) {
+          vscode.window.showErrorMessage('Current file is not a .gui.md file')
+          return
+        }
+
+        // Open the document as text editor in a split view (to the right)
+        const doc = await vscode.workspace.openTextDocument(fileUri)
+        await vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside)
+      } catch (error) {
+        vscode.window.showErrorMessage(
+          `Failed to open file in editor: ${error instanceof Error ? error.message : 'Unknown error'}`
+        )
+      }
     }
   )
   console.log('Command registered successfully')
