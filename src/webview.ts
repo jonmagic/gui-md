@@ -23,6 +23,60 @@ let currentTree: any[] = []
 let saveTimeout: NodeJS.Timeout | null = null
 
 /**
+ * Apply settings as CSS custom properties
+ */
+function applyCssSettings(settings: any): void {
+  console.log('applyCssSettings called with:', settings)
+
+  // Create or update a style tag with CSS custom properties
+  let styleTag = document.getElementById('guiMd-settings-style') as HTMLStyleElement
+  if (!styleTag) {
+    styleTag = document.createElement('style')
+    styleTag.id = 'guiMd-settings-style'
+    // Apply nonce for Content Security Policy compliance
+    const nonce = document.body.getAttribute('data-nonce')
+    if (nonce) {
+      styleTag.setAttribute('nonce', nonce)
+    }
+    document.head.appendChild(styleTag)
+  }
+
+  let css = ':root {\n'
+
+  // Apply tabs settings
+  if (settings.tabs?.fontFamily) {
+    console.log('Setting --guiMd-tabs-font-family to:', settings.tabs.fontFamily)
+    css += `  --guiMd-tabs-font-family: ${settings.tabs.fontFamily};\n`
+  }
+  if (settings.tabs?.fontSize) {
+    console.log('Setting --guiMd-tabs-font-size to:', `${settings.tabs.fontSize}px`)
+    css += `  --guiMd-tabs-font-size: ${settings.tabs.fontSize}px;\n`
+  }
+
+  // Apply sidebar settings
+  if (settings.sidebar?.fontFamily) {
+    console.log('Setting --guiMd-sidebar-font-family to:', settings.sidebar.fontFamily)
+    css += `  --guiMd-sidebar-font-family: ${settings.sidebar.fontFamily};\n`
+  }
+  if (settings.sidebar?.fontSize) {
+    console.log('Setting --guiMd-sidebar-font-size to:', `${settings.sidebar.fontSize}px`)
+    css += `  --guiMd-sidebar-font-size: ${settings.sidebar.fontSize}px;\n`
+  }
+
+  // Apply content settings
+  if (settings.content?.fontFamily) {
+    console.log('Setting --guiMd-content-font-family to:', settings.content.fontFamily)
+    css += `  --guiMd-content-font-family: ${settings.content.fontFamily};\n`
+  }
+  if (settings.content?.fontSize) {
+    console.log('Setting --guiMd-content-font-size to:', `${settings.content.fontSize}px`)
+    css += `  --guiMd-content-font-size: ${settings.content.fontSize}px;\n`
+  }
+
+  css += '}\n'
+  styleTag.textContent = css
+  console.log('Updated settings style tag:', css)
+}/**
  * Save state to extension after debouncing
  */
 function saveStateDebounced(): void {
@@ -134,11 +188,24 @@ window.addEventListener('message', (event) => {
     // Initialize with document content and saved state
     state = message.state || createEmptyState()
     updateTree(message.content || '')
+
+    // Apply settings if provided
+    if (message.settings) {
+      console.log('Applying settings:', message.settings)
+      applyCssSettings(message.settings)
+    }
+
     console.log('Webview initialized with content')
   } else if (message.type === 'update') {
     // Document content changed
     updateTree(message.content || '')
     console.log('Webview updated content')
+  } else if (message.type === 'settingsUpdated') {
+    // Settings changed, apply them
+    if (message.settings) {
+      console.log('Settings updated:', message.settings)
+      applyCssSettings(message.settings)
+    }
   }
 })
 

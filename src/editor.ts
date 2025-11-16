@@ -36,15 +36,51 @@ export class MarkdownNavigatorEditor implements vscode.CustomTextEditorProvider 
         const state = this.navigationStateStore.get(document.uri.toString()) ||
           createEmptyState()
 
+        // Get settings for tabs, sidebar, and content
+        const config = vscode.workspace.getConfiguration('guiMd')
+        const tabsConfig = config.get('tabs') as any || {}
+        const sidebarConfig = config.get('sidebar') as any || {}
+        const contentConfig = config.get('content') as any || {}
+
+        const settings = {
+          tabs: tabsConfig,
+          sidebar: sidebarConfig,
+          content: contentConfig
+        }
+        console.log('guiMd settings:', JSON.stringify(settings, null, 2))
+
         webview.postMessage({
           type: 'initialize',
           content: document.getText(),
-          state: state
+          state: state,
+          settings: settings
         })
         console.log('Initialize message sent')
       }
 
       sendInitialize()
+
+      // Listen for settings changes and send updates to webview
+      const settingsSubscription = vscode.workspace.onDidChangeConfiguration((e) => {
+        if (e.affectsConfiguration('guiMd')) {
+          console.log('Settings changed, sending updated settings to webview')
+          const config = vscode.workspace.getConfiguration('guiMd')
+          const tabsConfig = config.get('tabs') as any || {}
+          const sidebarConfig = config.get('sidebar') as any || {}
+          const contentConfig = config.get('content') as any || {}
+
+          const settings = {
+            tabs: tabsConfig,
+            sidebar: sidebarConfig,
+            content: contentConfig
+          }
+          console.log('Updated guiMd settings:', JSON.stringify(settings, null, 2))
+          webview.postMessage({
+            type: 'settingsUpdated',
+            settings: settings
+          })
+        }
+      })
 
       // Listen for document changes and send updates to webview
       const updateSubscription = vscode.workspace.onDidChangeTextDocument((e) => {
@@ -59,6 +95,7 @@ export class MarkdownNavigatorEditor implements vscode.CustomTextEditorProvider 
       // Cleanup on dispose
       webviewPanel.onDidDispose(() => {
         updateSubscription.dispose()
+        settingsSubscription.dispose()
       })
 
       // Listen for messages from webview
@@ -124,10 +161,10 @@ export class MarkdownNavigatorEditor implements vscode.CustomTextEditorProvider 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}'; img-src https:; font-src ${webview.cspSource};">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src https:; font-src ${webview.cspSource};">
     <link rel="stylesheet" href="${cssUri}">
   </head>
-  <body>
+  <body data-nonce="${nonce}">
     <div id="app"></div>
     <script nonce="${nonce}" src="${scriptUri}"><\/script>
   </body>
