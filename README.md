@@ -4,6 +4,48 @@
 
 This project was born out of preparing to switch away from the [Arc browser](https://en.wikipedia.org/wiki/Arc_(web_browser)) once The Browser Company [announced they were ceasing development](https://browsercompany.substack.com/p/letter-to-arc-members-2025). Arc has a unique way of managing bookmarks and resources through a visual, hierarchical interface. To somewhat replicate and possibly improve on that experience in VS Code, I created this extension to turn markdown files into interactive GUIs.
 
+## Usage
+
+### Opening a GUI Markdown File
+
+1. Open a file with the `.gui.md` extension in VS Code
+2. Run the "Edit this gui.md file" command to open it for editing in the markdown source view
+
+### Markdown Format
+
+Structure your `.gui.md` files with the following hierarchy:
+- **H1 (`#`)**: Home - the main title (appears as a single home tab)
+- **H2 (`##`)**: Categories (appear as tabs in the GUI)
+- **H3+ (`###`)**: Sub-categories and content (appear in the sidebar and main area)
+
+```markdown
+# Home
+
+Overview content for the home tab
+
+## Category 1
+Main content for category 1
+
+### Sub-category 1.1
+Details, links, and information
+
+### Sub-category 1.2
+More details and resources
+
+## Category 2
+Main content for category 2
+
+### Sub-category 2.1
+Items and details
+```
+
+### Navigation
+
+- **Tabs**: Home tab (H1) and category tabs (H2) appear at the top
+- **Sidebar**: Click a tab to see its H3+ sub-categories in the left sidebar
+- **Main Area**: Click a sub-category to view its content on the right
+- **Source View**: Run "Edit this gui.md file" command to edit the markdown source
+
 ## Development
 
 ### Prerequisites
