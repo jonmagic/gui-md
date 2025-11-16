@@ -13,7 +13,7 @@ import { NavigationState, TreeChanges } from '../../src/utils/types.js'
 describe('State - createEmptyState', () => {
   test('should create state with default values', () => {
     const state = createEmptyState()
-    expect(state.activeH2).toBe(0)
+    expect(state.activeH2).toBe(-1)
     expect(state.activeHeadingId).toBeNull()
     expect(state.expandedNodeIds).toEqual([])
   })
@@ -36,7 +36,7 @@ describe('State - serializeState/deserializeState', () => {
 
   test('should handle invalid JSON gracefully', () => {
     const state = deserializeState('invalid json')
-    expect(state.activeH2).toBe(0)
+    expect(state.activeH2).toBe(-1)
     expect(state.activeHeadingId).toBeNull()
     expect(state.expandedNodeIds).toEqual([])
   })
@@ -153,9 +153,16 @@ describe('State - setActiveH2', () => {
     expect(state.activeH2).toBe(2)
   })
 
-  test('should clamp to zero for negative index', () => {
+  test('should allow -1 for Home tab', () => {
     const state = createEmptyState()
+    state.activeH2 = 0
     setActiveH2(state, -1)
+    expect(state.activeH2).toBe(-1)
+  })
+
+  test('should clamp to zero for values less than -1', () => {
+    const state = createEmptyState()
+    setActiveH2(state, -2)
     expect(state.activeH2).toBe(0)
   })
 })

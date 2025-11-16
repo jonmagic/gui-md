@@ -3,8 +3,30 @@
  * Handles three-pane layout, state management, and user interactions
  */
 
-import { HeadingNode, NavigationState } from '../utils/types.js'
+import { HeadingNode, NavigationState, DocumentRoot } from '../utils/types.js'
 import { toggleNodeExpansion, setActiveHeading, setActiveH2 } from '../utils/constants.js'
+
+/**
+ * Extract all URLs from HTML content
+ */
+function extractLinksFromHtml(html: string): string[] {
+  const urlsSet = new Set<string>()
+
+  // Match markdown links [text](url)
+  const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g
+  let match
+  while ((match = markdownLinkRegex.exec(html)) !== null) {
+    urlsSet.add(match[2])
+  }
+
+  // Match HTML links <a href="url">
+  const htmlLinkRegex = /href=["']?([^"'>\s]+)["']?/g
+  while ((match = htmlLinkRegex.exec(html)) !== null) {
+    urlsSet.add(match[1])
+  }
+
+  return Array.from(urlsSet)
+}
 
 /**
  * Extract all URLs from a node's content and children
@@ -84,10 +106,11 @@ export function sanitizeHtml(html: string): string {
 }
 
 /**
- * Render the entire UI
+ * Render the entire UI with Home tab and H2 tabs
  */
 export function render(
   tree: HeadingNode[],
+  documentRoot: DocumentRoot | null,
   state: NavigationState,
   onTabClick: (index: number) => void,
   onHeadingClick: (id: string) => void,
@@ -95,19 +118,27 @@ export function render(
   onOpenLink: (url: string) => void,
   onOpenAllLinks: (urls: string[]) => void
 ): void {
-  if (state.activeH2 >= tree.length) {
+  // Handle activeH2 bounds checking
+  if (state.activeH2 > -1 && state.activeH2 >= tree.length) {
     state.activeH2 = 0
   }
 
-  // Auto-select first H3 if no heading is selected
-  const h2 = tree[state.activeH2]
-  if (
-    !state.activeHeadingId &&
-    h2 &&
-    h2.children &&
-    h2.children.length > 0
-  ) {
-    state.activeHeadingId = h2.children[0].id
+  // If Home tab is selected but no content, fallback to first H2
+  if (state.activeH2 === -1 && (!documentRoot || !documentRoot.hasContent)) {
+    state.activeH2 = 0
+  }
+
+  // Auto-select first H3 if no heading is selected and not on Home tab
+  if (state.activeH2 > -1) {
+    const h2 = tree[state.activeH2]
+    if (
+      !state.activeHeadingId &&
+      h2 &&
+      h2.children &&
+      h2.children.length > 0
+    ) {
+      state.activeHeadingId = h2.children[0].id
+    }
   }
 
   const root = document.getElementById('app')
@@ -122,9 +153,20 @@ export function render(
     return
   }
 
-  // Create tabs
+  // Create tabs - Home tab first if document has H1/content
   const tabs = document.createElement('div')
   tabs.className = 'nav-tabs'
+
+  if (documentRoot && documentRoot.hasContent) {
+    const homeTab = document.createElement('button')
+    homeTab.className = `nav-tab ${state.activeH2 === -1 ? 'active' : ''}`
+    homeTab.innerHTML = '🏠 Home'
+    homeTab.addEventListener('click', () => {
+      onTabClick(-1)
+    })
+    tabs.appendChild(homeTab)
+  }
+
   tree.forEach((h2Node, i) => {
     const tab = document.createElement('button')
     tab.className = `nav-tab ${i === state.activeH2 ? 'active' : ''}`
@@ -139,50 +181,62 @@ export function render(
   const content = document.createElement('div')
   content.className = 'content'
 
-  // Create sidebar with nested structure
+  // Create sidebar
   const sidebar = document.createElement('div')
   sidebar.className = 'sidebar'
-  const currentH2 = h2
 
-  if (!currentH2 || !currentH2.children || currentH2.children.length === 0) {
-    const empty = document.createElement('div')
-    empty.className = 'no-content'
-    empty.textContent = 'No sections'
-    sidebar.appendChild(empty)
+  // Handle sidebar content based on active tab
+  if (state.activeH2 === -1 && documentRoot && documentRoot.hasContent) {
+    // Home tab - hide sidebar completely
+    sidebar.classList.add('hidden')
   } else {
-    const ul = document.createElement('ul')
-    ul.className = 'sidebar-tree'
-    buildSidebarTree(
-      currentH2.children,
-      ul,
-      1,
-      state,
-      onHeadingClick,
-      onToggleExpand
-    )
-    sidebar.appendChild(ul)
+    // H2 tab - show standard sidebar
+    const currentH2 = state.activeH2 >= 0 && state.activeH2 < tree.length ? tree[state.activeH2] : null
+
+    if (!currentH2 || !currentH2.children || currentH2.children.length === 0) {
+      const empty = document.createElement('div')
+      empty.className = 'no-content'
+      empty.textContent = 'No sections'
+      sidebar.appendChild(empty)
+    } else {
+      const ul = document.createElement('ul')
+      ul.className = 'sidebar-tree'
+      buildSidebarTree(
+        currentH2.children,
+        ul,
+        1,
+        state,
+        onHeadingClick,
+        onToggleExpand
+      )
+      sidebar.appendChild(ul)
+    }
   }
 
   // Create main content area
   const main = document.createElement('div')
   main.className = 'main'
 
-  // Find the active heading node by ID
-  let activeHeading: HeadingNode | null = null
-  if (state.activeHeadingId) {
-    activeHeading = findNodeById(tree, state.activeHeadingId)
-  }
+  // Handle main content based on active tab
+  if (state.activeH2 === -1) {
+    // Home tab
+    if (documentRoot && documentRoot.hasContent) {
+      if (documentRoot.title) {
+        const title = document.createElement('h1')
+        title.className = 'document-title'
+        title.textContent = documentRoot.title
+        main.appendChild(title)
+      }
 
-  if (activeHeading) {
-    // Show active heading's direct content if any
-    if (activeHeading.hasContent) {
-      const contentDiv = document.createElement('div')
-      contentDiv.className = 'heading-content'
-      contentDiv.innerHTML = sanitizeHtml(activeHeading.content)
-      main.appendChild(contentDiv)
+      if (documentRoot.content) {
+        const contentDiv = document.createElement('div')
+        contentDiv.className = 'document-content'
+        contentDiv.innerHTML = sanitizeHtml(documentRoot.content)
+        main.appendChild(contentDiv)
+      }
 
-      // Add "Open All Links" button if there are links
-      const links = extractAllLinks(activeHeading)
+      // Add links button if there are links
+      const links = extractLinksFromHtml(documentRoot.content)
       if (links.length > 0) {
         const buttonContainer = document.createElement('div')
         buttonContainer.className = 'open-all-links-container'
@@ -195,61 +249,98 @@ export function render(
         buttonContainer.appendChild(button)
         main.insertBefore(buttonContainer, main.firstChild)
       }
-    }
-
-    // Show all children as cards in main area
-    const allChildren = getAllChildren(activeHeading)
-    if (allChildren.length > 0) {
-      for (const child of allChildren) {
-        const card = document.createElement('div')
-        card.className = 'heading-item'
-        card.addEventListener('click', () => {
-          onHeadingClick(child.id)
-        })
-
-        const title = document.createElement('h3')
-        title.className = 'heading-title'
-        title.textContent = child.title
-        card.appendChild(title)
-
-        if (child.hasContent) {
-          const summary = document.createElement('div')
-          summary.className = 'heading-summary'
-          summary.innerHTML = sanitizeHtml(child.content)
-          card.appendChild(summary)
-
-          // Add links button for this card
-          const cardLinks = extractAllLinks(child)
-          if (cardLinks.length > 0) {
-            const cardButton = document.createElement('button')
-            cardButton.className = 'open-all-links-button'
-            cardButton.style.marginTop = '8px'
-            cardButton.textContent = `Open Links (${cardLinks.length})`
-            cardButton.addEventListener('click', (e) => {
-              e.stopPropagation()
-              onOpenAllLinks(cardLinks)
-            })
-            card.appendChild(cardButton)
-          }
-        }
-
-        main.appendChild(card)
-      }
-    }
-
-    // If no content and no children, show empty state
-    if (!activeHeading.hasContent && allChildren.length === 0) {
-      const empty = document.createElement('div')
-      empty.className = 'no-content'
-      empty.textContent = 'No content in this section'
-      main.appendChild(empty)
+    } else {
+      const welcome = document.createElement('div')
+      welcome.className = 'no-content'
+      welcome.textContent = 'No home content'
+      main.appendChild(welcome)
     }
   } else {
-    // No heading selected, show welcome
-    const welcome = document.createElement('div')
-    welcome.className = 'no-content'
-    welcome.textContent = 'Select a section from the sidebar'
-    main.appendChild(welcome)
+    // H2 tab - standard behavior
+    // Find the active heading node by ID
+    let activeHeading: HeadingNode | null = null
+    if (state.activeHeadingId) {
+      activeHeading = findNodeById(tree, state.activeHeadingId)
+    }
+
+    if (activeHeading) {
+      // Show active heading's direct content if any
+      if (activeHeading.hasContent) {
+        const contentDiv = document.createElement('div')
+        contentDiv.className = 'heading-content'
+        contentDiv.innerHTML = sanitizeHtml(activeHeading.content)
+        main.appendChild(contentDiv)
+
+        // Add "Open All Links" button if there are links
+        const links = extractAllLinks(activeHeading)
+        if (links.length > 0) {
+          const buttonContainer = document.createElement('div')
+          buttonContainer.className = 'open-all-links-container'
+          const button = document.createElement('button')
+          button.className = 'open-all-links-button'
+          button.textContent = `Open All Links (${links.length})`
+          button.addEventListener('click', () => {
+            onOpenAllLinks(links)
+          })
+          buttonContainer.appendChild(button)
+          main.insertBefore(buttonContainer, main.firstChild)
+        }
+      }
+
+      // Show all children as cards in main area
+      const allChildren = getAllChildren(activeHeading)
+      if (allChildren.length > 0) {
+        for (const child of allChildren) {
+          const card = document.createElement('div')
+          card.className = 'heading-item'
+          card.addEventListener('click', () => {
+            onHeadingClick(child.id)
+          })
+
+          const title = document.createElement('h3')
+          title.className = 'heading-title'
+          title.textContent = child.title
+          card.appendChild(title)
+
+          if (child.hasContent) {
+            const summary = document.createElement('div')
+            summary.className = 'heading-summary'
+            summary.innerHTML = sanitizeHtml(child.content)
+            card.appendChild(summary)
+
+            // Add links button for this card
+            const cardLinks = extractAllLinks(child)
+            if (cardLinks.length > 0) {
+              const cardButton = document.createElement('button')
+              cardButton.className = 'open-all-links-button'
+              cardButton.style.marginTop = '8px'
+              cardButton.textContent = `Open Links (${cardLinks.length})`
+              cardButton.addEventListener('click', (e) => {
+                e.stopPropagation()
+                onOpenAllLinks(cardLinks)
+              })
+              card.appendChild(cardButton)
+            }
+          }
+
+          main.appendChild(card)
+        }
+      }
+
+      // If no content and no children, show empty state
+      if (!activeHeading.hasContent && allChildren.length === 0) {
+        const empty = document.createElement('div')
+        empty.className = 'no-content'
+        empty.textContent = 'No content in this section'
+        main.appendChild(empty)
+      }
+    } else {
+      // No heading selected, show welcome
+      const welcome = document.createElement('div')
+      welcome.className = 'no-content'
+      welcome.textContent = 'Select a section from the sidebar'
+      main.appendChild(welcome)
+    }
   }
 
   // Add link click handlers

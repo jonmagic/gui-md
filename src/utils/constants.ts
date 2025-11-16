@@ -7,10 +7,11 @@ import { NavigationState, TreeChanges } from './types.js'
 
 /**
  * Create a new empty navigation state
+ * Defaults to Home tab (-1) which is shown if document has H1 content
  */
 export function createEmptyState(): NavigationState {
   return {
-    activeH2: 0,
+    activeH2: -1,
     activeHeadingId: null,
     expandedNodeIds: []
   }
@@ -68,8 +69,8 @@ export function pruneState(changes: TreeChanges, state: NavigationState): void {
     }
   }
 
-  // Reset tab if the current active H2 was deleted
-  if (changes.deletedTabIndex !== null) {
+  // Reset tab if the current active H2 was deleted (only if not on Home tab)
+  if (changes.deletedTabIndex !== null && state.activeH2 > -1) {
     if (state.activeH2 >= changes.deletedTabIndex) {
       state.activeH2 = Math.max(0, state.activeH2 - 1)
     }
@@ -102,8 +103,9 @@ export function setActiveHeading(
 }
 
 /**
- * Set active H2 tab
+ * Set active H2 tab (or -1 for Home tab)
  */
 export function setActiveH2(state: NavigationState, h2Index: number): void {
-  state.activeH2 = Math.max(0, h2Index)
+  // Allow -1 for Home tab, otherwise clamp to 0+
+  state.activeH2 = h2Index < -1 ? 0 : h2Index
 }

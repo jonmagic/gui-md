@@ -3,6 +3,17 @@
  */
 
 /**
+ * Root document content (H1 and content before first H2)
+ * Represents the document header/introduction
+ */
+export interface DocumentRoot {
+  title: string // H1 title (or empty if no H1)
+  content: string // Serialized HTML content (H1 + content before first H2)
+  contentHash: string // Hash for change detection
+  hasContent: boolean
+}
+
+/**
  * Represents a heading node in the markdown hierarchy
  * H2 = top-level tabs, H3+ = nested structure
  */
@@ -26,7 +37,7 @@ export interface HeadingNode {
  * Tracks which tab/heading is active and which nodes are expanded
  */
 export interface NavigationState {
-  activeH2: number // Index of active H2 tab (0-based)
+  activeH2: number // Index of active H2 tab (0-based), -1 = Home tab
   activeHeadingId: string | null // ID of currently selected heading
   expandedNodeIds: string[] // IDs of expanded tree nodes (for sidebar)
 }

@@ -81,6 +81,11 @@ body {
   background: var(--vscode-sideBar-background);
 }
 
+/* Hide sidebar when viewing Home tab */
+.sidebar.hidden {
+  display: none;
+}
+
 .sidebar-tree {
   padding: 0;
   margin: 0;
@@ -197,6 +202,25 @@ body {
   flex-direction: column;
   gap: 16px;
   background: var(--vscode-editor-background);
+}
+
+/* Document title (H1) */
+.document-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--vscode-foreground);
+  font-family: var(--guiMd-content-font-family);
+  line-height: 1.4;
+}
+
+/* Document content (H1 intro) */
+.document-content {
+  font-family: var(--guiMd-content-font-family);
+  font-size: var(--guiMd-content-font-size);
+  line-height: 1.6;
+  color: var(--vscode-foreground);
+  margin-bottom: 16px;
 }
 
 /* Open All Links container and button */

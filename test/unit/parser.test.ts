@@ -2,11 +2,11 @@ import { describe, test, expect } from 'bun:test'
 import {
   buildHeadingTree,
   hashContent,
-  computeNodeHash,
   generateNodeId,
   findNodeById,
   diffTrees,
-  escapeHtml
+  escapeHtml,
+  extractDocumentRoot
 } from '../../src/webview/parser.js'
 
 describe('Parser - hashContent', () => {
@@ -223,5 +223,73 @@ describe('Parser - blockquote alerts', () => {
     const tree = buildHeadingTree(markdown)
     expect(tree[0].content).toContain('<blockquote>')
     expect(tree[0].content).not.toContain('class="alert')
+  })
+})
+
+describe('Parser - extractDocumentRoot', () => {
+  test('should extract H1 title and content', () => {
+    const markdown = `# Welcome to My Document
+
+This is introductory content.
+
+## Section`
+    const root = extractDocumentRoot(markdown)
+    expect(root.title).toBe('Welcome to My Document')
+    expect(root.hasContent).toBe(true)
+    expect(root.content).toContain('introductory content')
+  })
+
+  test('should handle document with no H1', () => {
+    const markdown = `## Section
+
+Content here`
+    const root = extractDocumentRoot(markdown)
+    expect(root.title).toBe('')
+    expect(root.hasContent).toBe(false)
+  })
+
+  test('should extract H1 even with no preceding content', () => {
+    const markdown = `# Just a Title
+
+## Section`
+    const root = extractDocumentRoot(markdown)
+    expect(root.title).toBe('Just a Title')
+    expect(root.hasContent).toBe(true)
+  })
+
+  test('should include content before first H2', () => {
+    const markdown = `# Introduction
+
+Paragraph 1
+
+Paragraph 2
+
+## Main Section`
+    const root = extractDocumentRoot(markdown)
+    expect(root.title).toBe('Introduction')
+    expect(root.content).toContain('Paragraph 1')
+    expect(root.content).toContain('Paragraph 2')
+  })
+
+  test('should not include H2 and beyond', () => {
+    const markdown = `# Home
+
+Home content
+
+## Section One
+
+Section content here`
+    const root = extractDocumentRoot(markdown)
+    expect(root.content).toContain('Home content')
+    expect(root.content).not.toContain('Section content')
+  })
+
+  test('should compute content hash', () => {
+    const markdown = `# Test
+
+Content`
+    const root = extractDocumentRoot(markdown)
+    expect(root.contentHash).toBeDefined()
+    expect(root.contentHash.length > 0).toBe(true)
   })
 })

@@ -3,8 +3,8 @@
  * Manages UI rendering and communication with extension
  */
 
-import { NavigationState } from './utils/types'
-import { buildHeadingTree, diffTrees } from './webview/parser'
+import { NavigationState, DocumentRoot } from './utils/types'
+import { buildHeadingTree, diffTrees, extractDocumentRoot } from './webview/parser'
 import { render } from './webview/ui'
 import {
   createEmptyState,
@@ -20,6 +20,7 @@ const vscode = (window as any).acquireVsCodeApi()
 
 let state: NavigationState = createEmptyState()
 let currentTree: any[] = []
+let documentRoot: DocumentRoot | null = null
 let saveTimeout: NodeJS.Timeout | null = null
 
 /**
@@ -95,6 +96,7 @@ function saveStateDebounced(): void {
  * Handle tab click
  */
 function handleTabClick(index: number): void {
+  // -1 = Home tab, 0+ = H2 tabs
   setActiveH2(state, index)
   state.activeHeadingId = null // Reset selection when switching tabs
   renderUI()
@@ -145,6 +147,7 @@ function handleOpenAllLinks(urls: string[]): void {
 function renderUI(): void {
   render(
     currentTree,
+    documentRoot,
     state,
     handleTabClick,
     handleHeadingClick,
@@ -160,6 +163,7 @@ function renderUI(): void {
 function updateTree(markdown: string): void {
   const oldTree = currentTree
   currentTree = buildHeadingTree(markdown)
+  documentRoot = extractDocumentRoot(markdown)
 
   // Detect changes and prune state accordingly
   const changes = diffTrees(oldTree, currentTree)

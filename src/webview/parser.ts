@@ -12,7 +12,8 @@ import {
   AstNode,
   HeadingAstNode,
   TreeChanges,
-  InlineNode
+  InlineNode,
+  DocumentRoot
 } from '../utils/types'
 
 /**
@@ -261,6 +262,55 @@ export function escapeHtml(text: string): string {
     "'": '&#39;'
   }
   return text.replace(/[&<>"']/g, (m) => map[m])
+}
+
+/**
+ * Extract H1 and content before first H2 as document root
+ * Returns a DocumentRoot with H1 title and preceding content
+ */
+export function extractDocumentRoot(text: string): DocumentRoot {
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+
+  const ast = processor.parse(text) as RootNode
+  let title = ''
+  let h1Found = false
+  const contentBuffer: AstNode[] = []
+
+  // Collect H1 and content before first H2
+  for (const node of ast.children) {
+    if (node.type === 'heading') {
+      const headingNode = node as HeadingAstNode
+      if (headingNode.depth === 1) {
+        // Extract H1 title
+        title = extractPlainText(headingNode.children)
+        h1Found = true
+      } else if (headingNode.depth === 2) {
+        // Stop at first H2
+        break
+      } else if (h1Found || contentBuffer.length > 0) {
+        // After H1, include H3+ as content
+        contentBuffer.push(node)
+      }
+    } else if (h1Found || contentBuffer.length > 0) {
+      // After H1, collect all content
+      contentBuffer.push(node)
+    } else if (!h1Found) {
+      // Before H1, collect content
+      contentBuffer.push(node)
+    }
+  }
+
+  const content = contentBuffer.map((n) => astToHtml(n)).join('')
+  const hasContent = content.trim().length > 0 || title.length > 0
+
+  return {
+    title,
+    content,
+    contentHash: hashContent(content + title),
+    hasContent
+  }
 }
 
 /**
