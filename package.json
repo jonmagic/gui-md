@@ -3,12 +3,10 @@
   "displayName": "GUI Markdown",
   "description": "Transform .gui.md files into interactive, hierarchical navigation interfaces",
   "version": "0.0.1",
-  "type": "module",
   "engines": {
     "vscode": "^1.100.0"
   },
   "categories": ["Other"],
-  "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
