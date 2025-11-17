@@ -2,7 +2,7 @@
 
 `@jonmagic/gui-md` is a VS Code extension that transforms `.gui.md` [GitHub Flavored Markdown](https://github.github.com/gfm/) files into interactive, hierarchical navigation interfaces. Instead of viewing a flat gfm document, you get a three-pane GUI editor: top-level categories as tabs, subcategories as a sidebar, and detailed content cards in the main area—all while keeping the markdown source perfectly editable. Perfect for managing bookmarks, project catalogs, resource libraries, or any structured list of links and information you want to both navigate and use quickly and maintain without leaving VS Code.
 
-This project was born out of preparing to switch away from the [Arc browser](https://en.wikipedia.org/wiki/Arc_(web_browser)) once The Browser Company [announced they were ceasing development](https://browsercompany.substack.com/p/letter-to-arc-members-2025). Arc has a unique way of managing bookmarks and resources through a visual, hierarchical interface. To somewhat replicate and possibly improve on that experience in VS Code, I created this extension to turn markdown files into interactive GUIs.
+This project was born out of preparing to switch away from the [Arc browser](https://en.wikipedia.org/wiki/Arc_(web_browser)) once The Browser Company [announced they were ceasing development](https://browsercompany.substack.com/p/letter-to-arc-members-2025). The design was inspired by VS Code's Settings UI with its tabbed navigation, sidebar for organization, and content pane—a pattern that works well for managing structured information. The goal is to bring a similar visual, hierarchical experience to markdown-based organization in VS Code.
 
 ## Usage
 
@@ -145,3 +145,7 @@ bunfig.toml             # Bun configuration
    ```bash
    vsce publish -p <YOUR_PERSONAL_ACCESS_TOKEN> --packagePath ./gui-md-0.0.1.vsix
    ```
+
+## Contributors
+
+- [jonmagic](https://github.com/jonmagic) - Creator and maintainer
