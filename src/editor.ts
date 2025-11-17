@@ -7,7 +7,7 @@ import * as vscode from 'vscode'
 import { NavigationState } from './utils/types'
 import { createEmptyState, serializeState, deserializeState } from './utils/constants'
 
-export class MarkdownNavigatorEditor implements vscode.CustomTextEditorProvider {
+export class MarkdownGuiEditor implements vscode.CustomTextEditorProvider {
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly navigationStateStore: Map<string, NavigationState>

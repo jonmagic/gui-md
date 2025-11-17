@@ -1,15 +1,23 @@
-# `@jonmagic/gui-md`
+# Markdown GUI
 
-`@jonmagic/gui-md` is a VS Code extension that transforms `.gui.md` [GitHub Flavored Markdown](https://github.github.com/gfm/) files into interactive, hierarchical navigation interfaces. Instead of viewing a flat gfm document, you get a three-pane GUI editor: top-level categories as tabs, subcategories as a sidebar, and detailed content cards in the main area—all while keeping the markdown source perfectly editable. Perfect for managing bookmarks, project catalogs, resource libraries, or any structured list of links and information you want to both navigate and use quickly and maintain without leaving VS Code.
+Markdown GUI (`gui-md`) is a VS Code extension that transforms `.gui.md` [GitHub Flavored Markdown](https://github.github.com/gfm/) files into interactive, hierarchical navigation interfaces. Instead of viewing a flat gfm document, you get a three-pane GUI editor: top-level categories as tabs, subcategories as a sidebar, and detailed content cards in the main area—all while keeping the markdown source perfectly editable. Perfect for managing bookmarks, project catalogs, resource libraries, or any structured list of links and information you want to both navigate and use quickly and maintain without leaving VS Code.
 
 This project was born out of preparing to switch away from the [Arc browser](https://en.wikipedia.org/wiki/Arc_(web_browser)) once The Browser Company [announced they were ceasing development](https://browsercompany.substack.com/p/letter-to-arc-members-2025). The design was inspired by VS Code's Settings UI with its tabbed navigation, sidebar for organization, and content pane—a pattern that works well for managing structured information. The goal is to bring a similar visual, hierarchical experience to markdown-based organization in VS Code.
 
 ## Usage
 
+### Navigation
+
+- **Tabs**: Home tab (H1) and category tabs (H2) appear at the top
+- **Sidebar**: Click a tab to see its H3+ sub-categories in the left sidebar
+- **Main Area**: Click a sub-category to view its content on the right
+
 ### Opening a GUI Markdown File
 
-1. Open a file with the `.gui.md` extension in VS Code
-2. Run the "Edit this gui.md file" command to open it for editing in the markdown source view
+1. Open any markdown file (`.md`, `.gui.md`, etc.) in VS Code
+2. Run one of these commands from the command palette:
+   - **"Edit this gui.md file"** - Opens a `.gui.md` file for editing in the markdown source view
+   - **"Open in Markdown GUI"** - Opens the current file in the Markdown GUI view
 
 ### Markdown Format
 
@@ -38,13 +46,6 @@ Main content for category 2
 ### Sub-category 2.1
 Items and details
 ```
-
-### Navigation
-
-- **Tabs**: Home tab (H1) and category tabs (H2) appear at the top
-- **Sidebar**: Click a tab to see its H3+ sub-categories in the left sidebar
-- **Main Area**: Click a sub-category to view its content on the right
-- **Source View**: Run "Edit this gui.md file" command to edit the markdown source
 
 ## Development
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { MarkdownNavigatorEditor } from './editor.js'
+import { MarkdownGuiEditor } from './editor.js'
 import { NavigationState } from './utils/types.js'
 
 /**
@@ -12,12 +12,12 @@ export function activate(context: vscode.ExtensionContext) {
   const navigationStateStore = new Map<string, NavigationState>()
 
   // Create the custom editor instance
-  const editor = new MarkdownNavigatorEditor(context, navigationStateStore)
+  const editor = new MarkdownGuiEditor(context, navigationStateStore)
 
   // Register the custom editor provider
-  console.log('Registering custom editor provider for gui-md.markdownNavigator')
+  console.log('Registering custom editor provider for gui-md.markdownGui')
   const editorRegistration = vscode.window.registerCustomEditorProvider(
-    'gui-md.markdownNavigator',
+    'gui-md.markdownGui',
     editor,
     {
       webviewOptions: {
@@ -77,10 +77,10 @@ export function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(openGuiCommand)
 
-  // Register the openMarkdownNavigator command to open any markdown file in the Markdown Navigator view
-  console.log('Registering guiMd.openMarkdownNavigator command')
-  const openNavigatorCommand = vscode.commands.registerCommand(
-    'guiMd.openMarkdownNavigator',
+  // Register the openMarkdownGui command to open any markdown file in the Markdown GUI view
+  console.log('Registering guiMd.openMarkdownGui command')
+  const openMarkdownGuiCommand = vscode.commands.registerCommand(
+    'guiMd.openMarkdownGui',
     async () => {
       try {
         // Get the current file URI
@@ -104,23 +104,18 @@ export function activate(context: vscode.ExtensionContext) {
           return
         }
 
-        // Open the document with the Markdown Navigator custom editor using the vscode.open command
-        // The 'gui-md.markdownNavigator' viewType tells VS Code to use our custom editor
-        await vscode.commands.executeCommand('vscode.open', fileUri, {
-          preview: false,
-          viewColumn: vscode.ViewColumn.Beside,
-          override: 'gui-md.markdownNavigator'
-        })
+        // Open the document with the Markdown GUI custom editor using vscode.openWith
+        await vscode.commands.executeCommand('vscode.openWith', fileUri, 'gui-md.markdownGui')
       } catch (error) {
         vscode.window.showErrorMessage(
-          `Failed to open file in Markdown Navigator: ${error instanceof Error ? error.message : 'Unknown error'}`
+          `Failed to open file in Markdown GUI: ${error instanceof Error ? error.message : 'Unknown error'}`
         )
       }
     }
   )
-  console.log('openMarkdownNavigator command registered successfully')
+  console.log('openMarkdownGui command registered successfully')
 
-  context.subscriptions.push(openNavigatorCommand)
+  context.subscriptions.push(openMarkdownGuiCommand)
 }
 
 /**

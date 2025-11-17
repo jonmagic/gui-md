@@ -1,6 +1,6 @@
 {
   "name": "gui-md",
-  "displayName": "gui-md Markdown Navigator",
+  "displayName": "Markdown GUI",
   "description": "Transform .gui.md files into interactive, hierarchical navigation interfaces",
   "version": "1.0.0",
   "author": {
@@ -34,20 +34,17 @@
         "title": "Edit this gui.md file"
       },
       {
-        "command": "guiMd.openMarkdownNavigator",
-        "title": "Open in gui-md Markdown Navigator"
+        "command": "guiMd.openMarkdownGui",
+        "title": "Open in Markdown GUI"
       }
     ],
     "customEditors": [
       {
-        "viewType": "gui-md.markdownNavigator",
-        "displayName": "Markdown Navigator",
+        "viewType": "gui-md.markdownGui",
+        "displayName": "Markdown GUI",
         "selector": [
           {
             "filenamePattern": "*.gui.md"
-          },
-          {
-            "filenamePattern": "*.md"
           }
         ]
       }
