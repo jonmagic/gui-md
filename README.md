@@ -109,4 +109,39 @@ bunfig.toml             # Bun configuration
 | `bun run dev` | Build with file watch mode |
 | `bun test` | Run all tests |
 | `bun test --watch` | Run tests in watch mode |
-| `bun run vscode:prepublish` | Pre-publish build |
+
+## Publishing
+
+### Prerequisites
+
+- A [Visual Studio Marketplace](https://marketplace.visualstudio.com/) account
+- A [Personal Access Token (PAT)](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#get-a-personal-access-token) from your Azure DevOps organization with `Marketplace` scope
+- `vsce` CLI tool installed: `npm install -g vsce`
+
+### Steps to Publish
+
+1. **Update version** in `package.json`:
+   ```bash
+   npm version patch  # or minor/major
+   ```
+
+2. **Build for production**:
+   ```bash
+   bun run vscode:prepublish
+   ```
+
+3. **Create the package**:
+   ```bash
+   vsce package
+   ```
+   This generates a `.vsix` file in the current directory.
+
+4. **Publish to VS Code Marketplace**:
+   ```bash
+   vsce publish -p <YOUR_PERSONAL_ACCESS_TOKEN>
+   ```
+
+   Or if you've already packaged the `.vsix` file:
+   ```bash
+   vsce publish -p <YOUR_PERSONAL_ACCESS_TOKEN> --packagePath ./gui-md-0.0.1.vsix
+   ```
