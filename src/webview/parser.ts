@@ -132,10 +132,15 @@ function astToHtml(node: AstNode, depth: number = 0): string {
     case 'list': {
       const listNode = node as any
       const tag = listNode.ordered ? 'ol' : 'ul'
+      // Check if this is actually a task list (remark-gfm marks it)
+      const isTaskList = listNode.children?.some((item: any) => item.checked !== undefined && item.checked !== null)
       const children = (listNode.children || [])
         .map((item: any) => {
+          // Only show checkbox if this is a task list and item has checked property
           const checked =
-            item.checked !== undefined ? `[${item.checked ? 'x' : ' '}] ` : ''
+            isTaskList && item.checked !== undefined && item.checked !== null
+              ? `[${item.checked ? 'x' : ' '}] `
+              : ''
           const itemContent = (item.children || [])
             .map((c: AstNode) => astToHtml(c, depth + 1))
             .join('')

@@ -32,6 +32,10 @@
       {
         "command": "guiMd.openGui",
         "title": "Edit this gui.md file"
+      },
+      {
+        "command": "guiMd.openMarkdownNavigator",
+        "title": "Open in gui-md Markdown Navigator"
       }
     ],
     "customEditors": [
@@ -41,6 +45,9 @@
         "selector": [
           {
             "filenamePattern": "*.gui.md"
+          },
+          {
+            "filenamePattern": "*.md"
           }
         ]
       }

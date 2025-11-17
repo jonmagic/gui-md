@@ -223,6 +223,26 @@ body {
   margin-bottom: 16px;
 }
 
+.document-content p {
+  margin: 0 0 8px 0;
+}
+
+.document-content ul,
+.document-content ol {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.document-content li {
+  margin: 4px 0;
+  display: list-item;
+}
+
+.document-content li p {
+  margin: 0;
+  display: inline;
+}
+
 /* Open All Links container and button */
 .open-all-links-container {
   display: flex;
@@ -255,7 +275,7 @@ body {
 
 /* Heading content (H3+ direct content) */
 .heading-content {
-  padding: 16px 16px 8px 16px;
+  padding: 16px;
   background: var(--vscode-list-hoverBackground);
   border-radius: 8px;
   font-family: var(--guiMd-content-font-family);

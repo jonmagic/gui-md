@@ -76,6 +76,51 @@ export function activate(context: vscode.ExtensionContext) {
   console.log('Command registered successfully')
 
   context.subscriptions.push(openGuiCommand)
+
+  // Register the openMarkdownNavigator command to open any markdown file in the Markdown Navigator view
+  console.log('Registering guiMd.openMarkdownNavigator command')
+  const openNavigatorCommand = vscode.commands.registerCommand(
+    'guiMd.openMarkdownNavigator',
+    async () => {
+      try {
+        // Get the current file URI
+        let fileUri: vscode.Uri | null = null
+
+        // Try activeTextEditor first
+        if (vscode.window.activeTextEditor) {
+          fileUri = vscode.window.activeTextEditor.document.uri
+        }
+
+        // If that didn't work, try to get from the active tab
+        if (!fileUri && vscode.window.tabGroups?.activeTabGroup?.activeTab) {
+          const tab = vscode.window.tabGroups.activeTabGroup.activeTab
+          if (tab.input && (tab.input as any).uri) {
+            fileUri = (tab.input as any).uri
+          }
+        }
+
+        if (!fileUri) {
+          vscode.window.showErrorMessage('No file is currently open')
+          return
+        }
+
+        // Open the document with the Markdown Navigator custom editor using the vscode.open command
+        // The 'gui-md.markdownNavigator' viewType tells VS Code to use our custom editor
+        await vscode.commands.executeCommand('vscode.open', fileUri, {
+          preview: false,
+          viewColumn: vscode.ViewColumn.Beside,
+          override: 'gui-md.markdownNavigator'
+        })
+      } catch (error) {
+        vscode.window.showErrorMessage(
+          `Failed to open file in Markdown Navigator: ${error instanceof Error ? error.message : 'Unknown error'}`
+        )
+      }
+    }
+  )
+  console.log('openMarkdownNavigator command registered successfully')
+
+  context.subscriptions.push(openNavigatorCommand)
 }
 
 /**
