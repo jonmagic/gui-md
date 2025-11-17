@@ -3,6 +3,25 @@
   "displayName": "gui-md Markdown Navigator",
   "description": "Transform .gui.md files into interactive, hierarchical navigation interfaces",
   "version": "1.0.0",
+  "author": {
+    "name": "Jonathan Hoyt",
+    "url": "https://github.com/jonmagic"
+  },
+  "license": "ISC",
+  "publisher": "jonmagic",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonmagic/gui-md.git"
+  },
+  "homepage": "https://github.com/jonmagic/gui-md",
+  "bugs": {
+    "url": "https://github.com/jonmagic/gui-md/issues"
+  },
+  "keywords": [
+    "gui",
+    "markdown",
+    "navigation"
+  ],
   "engines": {
     "vscode": "^1.100.0"
   },
