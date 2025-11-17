@@ -1,8 +1,27 @@
 {
   "name": "gui-md",
-  "displayName": "GUI Markdown",
+  "displayName": "Markdown GUI",
   "description": "Transform .gui.md files into interactive, hierarchical navigation interfaces",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jonathan Hoyt",
+    "url": "https://github.com/jonmagic"
+  },
+  "license": "ISC",
+  "publisher": "jonmagic",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonmagic/gui-md.git"
+  },
+  "homepage": "https://github.com/jonmagic/gui-md",
+  "bugs": {
+    "url": "https://github.com/jonmagic/gui-md/issues"
+  },
+  "keywords": [
+    "gui",
+    "markdown",
+    "navigation"
+  ],
   "engines": {
     "vscode": "^1.100.0"
   },
@@ -12,14 +31,95 @@
     "commands": [
       {
         "command": "guiMd.openGui",
-        "title": "Open GUI Markdown"
+        "title": "Edit this gui.md file"
+      },
+      {
+        "command": "guiMd.openMarkdownGui",
+        "title": "Open in Markdown GUI"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "gui-md.markdownGui",
+        "displayName": "Markdown GUI",
+        "selector": [
+          {
+            "filenamePattern": "*.gui.md"
+          }
+        ]
+      }
+    ],
+    "configuration": [
+      {
+        "title": "GUI Markdown",
+        "properties": {
+          "guiMd.tabs": {
+            "type": "object",
+            "description": "Configuration for the top navigation tabs",
+            "properties": {
+              "fontFamily": {
+                "type": "string",
+                "default": "system-ui, -apple-system, sans-serif",
+                "description": "Font family for the tabs"
+              },
+              "fontSize": {
+                "type": "number",
+                "default": 13,
+                "minimum": 8,
+                "maximum": 24,
+                "description": "Font size in pixels for the tabs"
+              }
+            },
+            "additionalProperties": false
+          },
+          "guiMd.sidebar": {
+            "type": "object",
+            "description": "Configuration for the sidebar navigation",
+            "properties": {
+              "fontFamily": {
+                "type": "string",
+                "default": "Monaco, Menlo, Ubuntu Mono, Consolas, source-code-pro, monospace",
+                "description": "Font family for the sidebar"
+              },
+              "fontSize": {
+                "type": "number",
+                "default": 13,
+                "minimum": 8,
+                "maximum": 24,
+                "description": "Font size in pixels for the sidebar"
+              }
+            },
+            "additionalProperties": false
+          },
+          "guiMd.content": {
+            "type": "object",
+            "description": "Configuration for the main content area",
+            "properties": {
+              "fontFamily": {
+                "type": "string",
+                "default": "Monaco, Menlo, Ubuntu Mono, Consolas, source-code-pro, monospace",
+                "description": "Font family for the content"
+              },
+              "fontSize": {
+                "type": "number",
+                "default": 13,
+                "minimum": 8,
+                "maximum": 24,
+                "description": "Font size in pixels for the content"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
       }
     ]
   },
   "scripts": {
     "vscode:prepublish": "bun run build",
-    "build": "bun build ./src/extension.ts --outdir ./out --format=cjs --external vscode",
-    "dev": "bun build ./src/extension.ts --outdir ./out --watch --format=cjs --external vscode",
+    "build": "bun run build:clean && bun run build:bundle",
+    "build:clean": "rm -rf out",
+    "build:bundle": "bun build ./src/extension.ts ./src/webview.ts --outdir ./out --format=cjs --external vscode",
+    "dev": "bun build ./src/extension.ts ./src/webview.ts --outdir ./out --watch --format=cjs --external vscode",
     "test": "bun test",
     "test:watch": "bun test --watch",
     "test:coverage": "bun test --coverage"
@@ -32,5 +132,8 @@
     "bun-types": "^1.3.0",
     "typescript": "^5.9.2"
   },
-  "dependencies": {}
+  "dependencies": {
+    "remark": "^15.0.0",
+    "remark-gfm": "^4.0.0"
+  }
 }

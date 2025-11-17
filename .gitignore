@@ -6,6 +6,9 @@ out
 dist
 *.tgz
 
+# VS Code extension packages
+*.vsix
+
 # code coverage
 coverage
 *.lcov

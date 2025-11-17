@@ -1,0 +1,532 @@
+/* CSS Custom Properties - Default GUI Markdown settings */
+:root {
+  --guiMd-tabs-font-family: system-ui, -apple-system, sans-serif;
+  --guiMd-tabs-font-size: 13px;
+  --guiMd-sidebar-font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  --guiMd-sidebar-font-size: 13px;
+  --guiMd-content-font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  --guiMd-content-font-size: 13px;
+  --mono-font: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+}
+
+/* Reset */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+
+/* Base body styles */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Main layout */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Top tabs for H2 headings */
+.nav-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-tab-inactiveBackground);
+  padding: 0;
+  margin: 0;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.nav-tab {
+  padding: 8px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+  color: var(--vscode-tab-inactiveForeground);
+  border-bottom: 2px solid transparent;
+  font-family: var(--guiMd-tabs-font-family);
+  font-size: var(--guiMd-tabs-font-size);
+  transition: all 0.15s ease;
+}
+
+.nav-tab:hover {
+  color: var(--vscode-foreground);
+}
+
+.nav-tab.active {
+  border-bottom: 2px solid var(--vscode-textLink-activeForeground);
+  color: var(--vscode-foreground);
+  font-weight: 500;
+}
+
+/* Content area */
+.content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sidebar for hierarchical headings */
+.sidebar {
+  width: 240px;
+  border-right: 1px solid var(--vscode-panel-border);
+  overflow-y: auto;
+  flex-shrink: 0;
+  background: var(--vscode-sideBar-background);
+}
+
+/* Hide sidebar when viewing Home tab */
+.sidebar.hidden {
+  display: none;
+}
+
+.sidebar-tree {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sidebar-item {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-label {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-family: var(--guiMd-sidebar-font-family);
+  font-size: var(--guiMd-sidebar-font-size);
+  line-height: 1.5;
+  transition: all 0.15s ease;
+  user-select: none;
+  color: var(--vscode-foreground);
+}
+
+.sidebar-label:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle::before {
+  content: '▶';
+  font-size: 10px;
+  transition: transform 0.15s ease;
+  display: inline-block;
+}
+
+.sidebar-toggle.expanded::before {
+  transform: rotate(90deg);
+}
+
+/* Show bullet for items without children */
+.sidebar-item[data-has-children='false'] .sidebar-toggle::before {
+  content: '●';
+  font-size: 8px;
+}
+
+.sidebar-label-text {
+  flex: 1;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nesting levels */
+.sidebar-item[data-level='1'] > .sidebar-label {
+  padding-left: 8px;
+  font-weight: 500;
+}
+
+.sidebar-item[data-level='2'] > .sidebar-label {
+  padding-left: 28px;
+}
+
+.sidebar-item[data-level='3'] > .sidebar-label {
+  padding-left: 48px;
+  font-size: calc(var(--guiMd-sidebar-font-size) - 1px);
+}
+
+.sidebar-item[data-level='4'] > .sidebar-label {
+  padding-left: 68px;
+  font-size: calc(var(--guiMd-sidebar-font-size) - 1px);
+}
+
+.sidebar-item[data-level='5'] > .sidebar-label {
+  padding-left: 88px;
+  font-size: calc(var(--guiMd-sidebar-font-size) - 1px);
+}
+
+.sidebar-children {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 1000px;
+  overflow: hidden;
+  transition: max-height 0.2s ease;
+}
+
+.sidebar-children.collapsed {
+  max-height: 0;
+}
+
+/* Main content area */
+.main {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--vscode-editor-background);
+}
+
+/* Document title (H1) */
+.document-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--vscode-foreground);
+  font-family: var(--guiMd-content-font-family);
+  line-height: 1.4;
+}
+
+/* Document content (H1 intro) */
+.document-content {
+  font-family: var(--guiMd-content-font-family);
+  font-size: var(--guiMd-content-font-size);
+  line-height: 1.6;
+  color: var(--vscode-foreground);
+  margin-bottom: 16px;
+}
+
+.document-content p {
+  margin: 0 0 8px 0;
+}
+
+.document-content ul,
+.document-content ol {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.document-content li {
+  margin: 4px 0;
+  display: list-item;
+}
+
+.document-content li p {
+  margin: 0;
+  display: inline;
+}
+
+/* Open All Links container and button */
+.open-all-links-container {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 8px;
+}
+
+.open-all-links-button {
+  padding: 8px 16px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  border-radius: 4px;
+  font-family: var(--guiMd-content-font-family);
+  font-size: var(--guiMd-content-font-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  margin-bottom: 12px;
+}
+
+.open-all-links-button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.open-all-links-button:active {
+  transform: scale(0.98);
+}
+
+/* Heading content (H3+ direct content) */
+.heading-content {
+  padding: 16px;
+  background: var(--vscode-list-hoverBackground);
+  border-radius: 8px;
+  font-family: var(--guiMd-content-font-family);
+  font-size: var(--guiMd-content-font-size);
+  line-height: 1.6;
+  color: var(--vscode-foreground);
+}
+
+/* Heading item cards (child headings) */
+.heading-item {
+  display: block;
+  padding: 16px 16px 8px 16px;
+  border: 2px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  background: var(--vscode-editor-background);
+  transition: all 0.2s ease;
+  cursor: default;
+}
+
+.heading-item:hover {
+  border-color: var(--vscode-textLink-activeForeground);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Heading title */
+.heading-title {
+  font-family: var(--guiMd-content-font-family);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 0 0 12px 0;
+  color: var(--vscode-textLink-foreground);
+  word-break: break-word;
+}
+
+/* Heading summary content */
+.heading-summary {
+  font-family: var(--guiMd-content-font-family);
+  font-size: var(--guiMd-content-font-size);
+  color: var(--vscode-foreground);
+  margin: 0;
+  line-height: 1.6;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Links within headings */
+.heading-item a,
+.heading-content a {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 600;
+  border-bottom: 2px solid var(--vscode-textLink-foreground);
+  transition: all 0.15s ease;
+}
+
+.heading-item a:hover,
+.heading-content a:hover {
+  color: var(--vscode-textLink-activeForeground);
+  border-bottom-color: var(--vscode-textLink-activeForeground);
+  background: var(--vscode-list-hoverBackground);
+  border-radius: 4px;
+}
+
+/* No content message */
+.no-content {
+  color: var(--vscode-descriptionForeground);
+  font-size: 13px;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Scrollbar styling */
+.sidebar::-webkit-scrollbar,
+.main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.sidebar::-webkit-scrollbar-track,
+.main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.main::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background);
+  border-radius: 5px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover,
+.main::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+.nav-tabs::-webkit-scrollbar {
+  height: 8px;
+}
+
+.nav-tabs::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background);
+  border-radius: 4px;
+}
+
+/* Content styling from parsed markdown */
+.heading-content p,
+.heading-summary p {
+  margin: 0 0 8px 0;
+}
+
+.heading-content code,
+.heading-summary code {
+  background: var(--vscode-editor-inlineValueBackground);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--mono-font);
+  font-size: 12px;
+}
+
+.heading-content pre,
+.heading-summary pre {
+  background: var(--vscode-editor-background);
+  padding: 12px;
+  border-radius: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--vscode-panel-border);
+}
+
+.heading-content table,
+.heading-summary table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+}
+
+.heading-content th,
+.heading-summary th,
+.heading-content td,
+.heading-summary td {
+  border: 1px solid var(--vscode-panel-border);
+  padding: 8px;
+  text-align: left;
+}
+
+.heading-content th,
+.heading-summary th {
+  background: var(--vscode-list-hoverBackground);
+  font-weight: 600;
+}
+
+.heading-content blockquote,
+.heading-summary blockquote {
+  border-left: 4px solid var(--vscode-textLink-foreground);
+  padding-left: 12px;
+  margin: 8px 0;
+  opacity: 0.8;
+}
+
+/* Alert blockquotes [!TYPE] syntax */
+.heading-content blockquote.alert,
+.heading-summary blockquote.alert {
+  border-left: 4px solid;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  background: var(--vscode-list-hoverBackground);
+  opacity: 1;
+}
+
+.heading-content blockquote.alert-warning,
+.heading-summary blockquote.alert-warning {
+  border-left-color: #d4a574;
+  background: rgba(212, 165, 116, 0.1);
+}
+
+.heading-content blockquote.alert-warning strong,
+.heading-summary blockquote.alert-warning strong {
+  color: #d4a574;
+  font-weight: 700;
+}
+
+.heading-content blockquote.alert-note,
+.heading-summary blockquote.alert-note {
+  border-left-color: var(--vscode-textLink-foreground);
+  background: rgba(55, 114, 165, 0.1);
+}
+
+.heading-content blockquote.alert-note strong,
+.heading-summary blockquote.alert-note strong {
+  color: var(--vscode-textLink-foreground);
+  font-weight: 700;
+}
+
+.heading-content blockquote.alert-important,
+.heading-summary blockquote.alert-important {
+  border-left-color: #d65050;
+  background: rgba(214, 80, 80, 0.1);
+}
+
+.heading-content blockquote.alert-important strong,
+.heading-summary blockquote.alert-important strong {
+  color: #d65050;
+  font-weight: 700;
+}
+
+.heading-content blockquote.alert-caution,
+.heading-summary blockquote.alert-caution {
+  border-left-color: #dca454;
+  background: rgba(220, 164, 84, 0.1);
+}
+
+.heading-content blockquote.alert-caution strong,
+.heading-summary blockquote.alert-caution strong {
+  color: #dca454;
+  font-weight: 700;
+}
+
+.heading-content blockquote.alert-tip,
+.heading-summary blockquote.alert-tip {
+  border-left-color: #4ec9b0;
+  background: rgba(78, 201, 176, 0.1);
+}
+
+.heading-content blockquote.alert-tip strong,
+.heading-summary blockquote.alert-tip strong {
+  color: #4ec9b0;
+  font-weight: 700;
+}
+
+.heading-content blockquote.alert p,
+.heading-summary blockquote.alert p {
+  margin: 0;
+  color: var(--vscode-foreground);
+}
+
+.heading-content li p,
+.heading-summary li p {
+  margin: 0;
+  display: inline;
+}
+
+.heading-content ol,
+.heading-summary ol,
+.heading-content ul,
+.heading-summary ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.heading-content li,
+.heading-summary li {
+  margin: 4px 0;
+  display: list-item;
+}
